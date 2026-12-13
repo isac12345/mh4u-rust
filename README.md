@@ -37,5 +37,9 @@ dan gambar acuan dulu. Pengerjaan step by step langsung ke Claude.
   Art menu game adalah data game, tidak digambar ulang.
 - Nama kunci setelan dan format data user tidak diubah.
 - Build hanya lewat CI. HP tidak dipakai compile.
-- Repo ini privat. Gambar acuan adalah screenshot untuk referensi
-  internal, bukan aset untuk dimasukkan ke game.
+- Gambar acuan adalah screenshot untuk referensi internal, bukan aset
+  untuk dimasukkan ke game.
+
+## Lisensi dan asal
+Turunan dari 4u-native karya khorne-hub (GPLv3+ dengan syarat tambahan). Bukan versi resmi.
+Lihat NOTICE.md dan UPSTREAM.md.

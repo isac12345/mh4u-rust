@@ -1,0 +1,139 @@
+name: Build APK
+
+# Membangun upstream/ (salinan Khorne 4u-native, lihat UPSTREAM.md) menjadi APK.
+# Aturan kerja: jangan push saat CI jalan. Run yang sedang jalan tidak dibatalkan,
+# push baru mengantre di belakangnya.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "references/**"
+      - "rust/**"
+      - "**/*.md"
+  workflow_dispatch:
+    inputs:
+      identity:
+        description: "Pakai identitas fork (id com.mh4u.native.rustfork). Matikan untuk id upstream persis."
+        type: boolean
+        default: true
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: "27.0.12077973"
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v7
+
+      - name: Pastikan upstream/ ada
+        run: |
+          test -f upstream/scripts/build_apk.sh || {
+            echo "::error::upstream/ belum ada. Jalankan ci/vendor_upstream.sh lalu commit hasilnya."
+            exit 1
+          }
+
+      - name: Tolak berkas game
+        run: sh ci/check_no_game_data.sh
+
+      - name: Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: CMake dan Ninja
+        run: python -m pip install "cmake>=3.25,<4" ninja
+
+      - name: Android SDK dan NDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0" "ndk;${NDK_VERSION}"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('upstream/android/**/*.gradle', 'upstream/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Cache SDL3
+        uses: actions/cache@v6
+        with:
+          path: upstream/build/sdl3/out
+          key: sdl3-${{ runner.os }}-ndk${{ env.NDK_VERSION }}-${{ hashFiles('upstream/scripts/build_sdl3.sh', 'upstream/scripts/android_env.sh') }}
+
+      - name: Identitas fork
+        if: ${{ github.event.inputs.identity != 'false' }}
+        run: python ci/apply_fork_identity.py upstream
+
+      - name: Tanda tangan
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > upstream/android/mh4u.keystore
+            {
+              printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+              printf 'keyAlias=%s\n' "$KEY_ALIAS"
+              printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            } > upstream/android/keystore.properties
+            echo "kind=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret kunci belum ada: APK debug memakai kunci acak runner dan tidak bisa menimpa pasangan sebelumnya."
+            echo "kind=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build SDL3
+        working-directory: upstream
+        run: sh scripts/build_sdl3.sh
+
+      - name: Build APK
+        working-directory: upstream
+        run: sh scripts/build_apk.sh
+
+      - name: Ringkasan
+        run: |
+          APK=$(ls upstream/android/app/build/outputs/apk/*/*.apk | head -n 1)
+          {
+            echo "### APK"
+            echo "- Berkas: \`$APK\`"
+            echo "- Ukuran: $(stat -c %s "$APK") byte"
+            echo "- SHA-256: \`$(sha256sum "$APK" | cut -d' ' -f1)\`"
+            echo "- Tanda tangan: ${{ steps.sign.outputs.kind }}"
+            echo "- Identitas fork: ${{ github.event.inputs.identity != 'false' }}"
+            echo "- Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Unggah APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: mh4u-rust-apk
+          path: upstream/android/app/build/outputs/apk/*/*.apk
+          retention-days: 14
+          if-no-files-found: error

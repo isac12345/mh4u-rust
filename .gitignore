@@ -1,0 +1,20 @@
+# kunci tanda tangan dan rahasia: JANGAN PERNAH di-commit
+*.keystore
+*.jks
+keystore.properties
+local.properties
+
+# hasil build
+*.apk
+*.aab
+
+# data game dan hasil recompile: JANGAN PERNAH di-commit
+*.3ds
+*.cci
+*.cia
+*.cxi
+libmh4u_code*.so
+libmh4u_code*.id
+
+# editor
+.idea/

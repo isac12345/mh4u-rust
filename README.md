@@ -20,8 +20,8 @@ dan gambar acuan dulu. Pengerjaan step by step langsung ke Claude.
 ## Isi repo sekarang
 - docs/: SATU LAPORAN CLAUDE, rencana full Rust, keputusan UI user,
   bukti peta quest, perintah singkat, tes run18, audit UI total.
-- references/: 6 gambar acuan (HUD sekarang, panel, editor, UI mobile
-  download user, sampul TikTok Rise mobile + potongan gameplay-nya).
+- references/ (gambar acuan UI) disimpan lokal dan tidak ada di repo
+  publik.
 
 ## Urutan kerja buat Claude (step by step, tiap langkah diukur)
 1. Ambil base Khorne pada commit terpin. Build APK polos.

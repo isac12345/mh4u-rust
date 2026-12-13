@@ -9,7 +9,11 @@ Basis proyek ini adalah **MH4U for Android (4u-native)** karya khorne-hub.
 
 ## Perubahan dari upstream
 
-Saat ini: **tidak ada perubahan pada berkas di `upstream/`.**
+Saat ini: satu perubahan, tema warna "Rise" (lihat butir pertama).
+
+- Tahap 1b: tema warna "Rise" (settings_panel.cpp: enum, THEME_KEYS, struct Theme, pilihan menu;
+  settings_locale.h: nama tampilan). Kunci INI baru: [Interface] Theme = rise.
+  Alasan: perubahan uji jalur ubah/CI/pasang, dan awal tema Rise.
 
 Saat build, CI menyesuaikan salinan kerja (bukan berkas yang di-commit):
 

@@ -144,8 +144,8 @@ bool g_online_seen = false;           // (the notice was let go: now, or in an e
 std::string g_online_server;          // (the server it names)
 std::function<void()> g_online_then;  // (what waits for it)
 const char* const THANKS_BODY = "To everyone who created this game, and to everyone who kept it alive over the years: thank you. This work is a love letter to the Monster Hunter series, with my deepest respect to the people who develop it.";
-enum { THEME_HUNTER, THEME_GOLD, THEME_BLUE };
-const char* const THEME_KEYS[] = {"hunter", "gold", "blue"};
+enum { THEME_HUNTER, THEME_GOLD, THEME_BLUE, THEME_RISE };
+const char* const THEME_KEYS[] = {"hunter", "gold", "blue", "rise"};
 const char* const LANGUAGE_KEYS[] = {"auto", "en", "es"};
 #ifdef __ANDROID__
 // (1.0.2: "second", the touch screen on a second display of the device, second_screen.h; offered only while there is one)
@@ -628,7 +628,14 @@ const Theme& theme() {
                                IM_COL32(111, 216, 255, 255), IM_COL32(244, 247, 252, 255), IM_COL32(178, 192, 208, 255),
                                IM_COL32(132, 145, 160, 255), IM_COL32(255, 184, 145, 255), IM_COL32(52, 72, 94, 255),
                                IM_COL32(13, 20, 31, 255),    3.f,                          false};
-    return s.draft.theme == THEME_GOLD ? gold : s.draft.theme == THEME_BLUE ? blue : hunter;
+    static const Theme rise = {IM_COL32(20, 22, 28, 252),    IM_COL32(58, 63, 75, 255),    IM_COL32(201, 162, 74, 255),
+                               IM_COL32(242, 201, 76, 255),  IM_COL32(236, 230, 214, 255), IM_COL32(168, 162, 144, 255),
+                               IM_COL32(107, 104, 94, 255),  IM_COL32(224, 83, 60, 255),   IM_COL32(42, 46, 56, 255),
+                               IM_COL32(27, 30, 38, 252),    8.f,                          false};
+    return s.draft.theme == THEME_GOLD   ? gold
+           : s.draft.theme == THEME_BLUE ? blue
+           : s.draft.theme == THEME_RISE ? rise
+                                         : hunter;
 }
 ImVec4 vec(ImU32 c) { return ImGui::ColorConvertU32ToFloat4(c); }
 ImU32 fade(ImU32 c, float a) {
@@ -4377,7 +4384,7 @@ void rows_system_90(std::vector<Row>& r) {
 MENU_ENTRY("system", 90, rows_system_90);
 // System > This menu
 void rows_system_menu_10(std::vector<Row>& r) {
-    add_choice(r, "theme", "Menu colours", s.draft.theme, {tr("Hunter"), tr("Gold"), tr("Blue")}, [](int v) { s.draft.theme = v; },
+    add_choice(r, "theme", "Menu colours", s.draft.theme, {tr("Hunter"), tr("Gold"), tr("Blue"), tr("Rise")}, [](int v) { s.draft.theme = v; },
                "Theme");
     add_number(r, "menu.scale", "Menu size", &s.draft.menu_scale, 50, 200, 10, "%d%%", "MenuScale");
 }

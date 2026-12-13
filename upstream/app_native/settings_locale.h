@@ -537,6 +537,7 @@ static inline const char* settings_text(int language, const char* english) {
         {"Hunter", "Cazador"},
         {"Gold", "Dorado"},
         {"Blue", "Azul"},
+        {"Rise", "Rise"},
         {"Menu size", "Tamaño del menú"},
         {"Your game", "Tu partida"},
         {"Import save", "Importar partida"},

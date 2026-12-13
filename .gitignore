@@ -18,3 +18,6 @@ libmh4u_code*.id
 
 # editor
 .idea/
+
+# gambar acuan: disimpan di luar repo (lihat ~/arsip-references)
+references/

@@ -1,0 +1,14 @@
+[package]
+name = "mh4u-ini"
+version = "0.1.0"
+edition = "2021"
+description = "Inti pembaca/penulis mh4u-app.ini (port dari app_settings.cpp Khorne 4u-native v1.0.2.7)"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "mh4u_ini"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ini_cli"
+path = "src/bin/ini_cli.rs"

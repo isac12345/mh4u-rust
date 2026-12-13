@@ -1,0 +1,42 @@
+name: Rust tests
+
+# Tes crate Rust di rust/. Tidak membuat APK, jadi cepat (beberapa menit).
+# Uji banding memakai g++ dan python3 bawaan runner.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "rust/**"
+      - ".github/workflows/rust-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: rust-tests
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Versi alat
+        run: |
+          cargo --version
+          rustc --version
+          g++ --version | head -n 1
+          python3 --version
+
+      - name: Tes unit
+        working-directory: rust
+        run: cargo test --locked
+
+      - name: Uji banding dengan C++ asli (3000 putaran)
+        working-directory: rust
+        run: python3 mh4u-ini/tests/diff/fuzz.py 3000 1

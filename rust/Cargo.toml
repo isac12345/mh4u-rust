@@ -1,0 +1,8 @@
+[workspace]
+members = ["mh4u-ini"]
+resolver = "2"
+
+[profile.release]
+opt-level = 2
+lto = true
+panic = "abort"

@@ -11,9 +11,15 @@ Basis proyek ini adalah **MH4U for Android (4u-native)** karya khorne-hub.
 
 Saat ini: **tidak ada perubahan pada berkas di `upstream/`.**
 
-Saat build, CI menjalankan `ci/apply_fork_identity.py` pada salinan kerja (bukan pada berkas yang
-di-commit): mengganti applicationId, versionName, authority provider log, dan nama aplikasi supaya
-APK ini terpasang berdampingan dengan Khorne resmi dan jelas bertanda versi ubahan.
+Saat build, CI menyesuaikan salinan kerja (bukan berkas yang di-commit):
+
+- `ci/apply_fork_identity.py`: mengganti applicationId, versionName, authority provider log di manifest,
+  nama aplikasi, serta dua literal di Java yang harus ikut id fork (authority `LogProvider` dan folder
+  external files di `AppHome`). Sisa rujukan ke id upstream yang tidak dikenal menghentikan build.
+  Satu rujukan sengaja dibiarkan: extra Intent `com.mh4u.native.PID` (`PhoenixActivity`).
+  Tujuannya APK terpasang berdampingan dengan Khorne resmi dan jelas bertanda versi ubahan.
+- `ci/patch_build_scripts.py`: `scripts/build_apk.sh` memanggil `sh ./gradlew`, padahal gradlew butuh bash
+  (di Ubuntu `sh` adalah dash). Di salinan kerja diganti menjadi `bash ./gradlew`.
 
 Setiap perubahan lain pada `upstream/` harus dicatat di sini (berkas, alasan, tahap).
 

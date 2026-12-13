@@ -88,6 +88,9 @@ jobs:
         if: ${{ github.event.inputs.identity != 'false' }}
         run: python ci/apply_fork_identity.py upstream
 
+      - name: Patch skrip build (gradlew butuh bash)
+        run: python ci/patch_build_scripts.py upstream
+
       - name: Tanda tangan
         id: sign
         env:

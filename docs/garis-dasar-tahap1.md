@@ -1,6 +1,7 @@
 # Garis dasar Tahap 1 (sementara)
 
-Build: v1.0.2.7-rust0, commit 007956a, HP: itel P65.
+Build: v1.0.2.7-rust0, commit bbb0ab2 (run 49066301779), HP: itel P65.
+APK diukur dari bbb0ab2; HEAD saat dokumen dibuat (007956a) hanya beda di README.
 Sumber: log.txt aplikasi, 1 sesi 19 menit 25 detik, quest tutorial.
 
 - Sampel menit 5-19 (15 sampel): rata 58,4 fps, terendah 57,1, tertinggi 59,8.

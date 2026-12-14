@@ -3,5 +3,9 @@
 version = 3
 
 [[package]]
+name = "mh4u-bridge"
+version = "0.1.0"
+
+[[package]]
 name = "mh4u-ini"
 version = "0.1.0"

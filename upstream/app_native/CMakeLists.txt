@@ -41,6 +41,14 @@ target_link_libraries(main PRIVATE EGL GLESv2 nativewindow)
 # (scripts/build_app.sh): they are opened from the app's nativeLibraryDir.
 add_subdirectory(third_party/libadrenotools adrenotools)
 target_link_libraries(main PRIVATE adrenotools)
+# MH4U Rust: when the build sets MH4U_RUST_LIB (the path of rust/mh4u-bridge's static library, built by CI), it is
+# linked into libmain.so and rust_bridge.cpp calls into it once at load. Without it, nothing changes.
+if(DEFINED ENV{MH4U_RUST_LIB})
+  add_library(mh4u_rust STATIC IMPORTED)
+  set_target_properties(mh4u_rust PROPERTIES IMPORTED_LOCATION "$ENV{MH4U_RUST_LIB}")
+  target_sources(main PRIVATE rust_bridge.cpp)
+  target_link_libraries(main PRIVATE mh4u_rust)
+endif()
 foreach(hook hook_impl main_hook file_redirect_hook gsl_alloc_hook)
   target_link_options(${hook} PRIVATE -Wl,-z,max-page-size=16384)
 endforeach()

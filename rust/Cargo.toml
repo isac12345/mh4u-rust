@@ -1,5 +1,5 @@
 [workspace]
-members = ["mh4u-ini"]
+members = ["mh4u-ini", "mh4u-bridge"]
 resolver = "2"
 
 [profile.release]

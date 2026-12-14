@@ -9,8 +9,10 @@ Basis proyek ini adalah **MH4U for Android (4u-native)** karya khorne-hub.
 
 ## Perubahan dari upstream
 
-Saat ini: satu perubahan, tema warna "Rise" (lihat butir pertama).
+Saat ini: dua perubahan (tema warna "Rise", jembatan Rust).
 
+- Tahap 1.5: app_native/CMakeLists.txt (blok MH4U_RUST_LIB setelah target_link_libraries(main PRIVATE adrenotools))
+  dan app_native/rust_bridge.cpp (baru). Menautkan rust/mh4u-bridge bila MH4U_RUST_LIB diisi CI.
 - Tahap 1b: tema warna "Rise" (settings_panel.cpp: enum, THEME_KEYS, struct Theme, pilihan menu;
   settings_locale.h: nama tampilan). Kunci INI baru: [Interface] Theme = rise.
   Alasan: perubahan uji jalur ubah/CI/pasang, dan awal tema Rise.

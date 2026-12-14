@@ -1,11 +1,14 @@
 [package]
 name = "mh4u-bridge"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Jembatan Rust ke aplikasi MH4U (Tahap 1.5: Hello Rust)"
+description = "Jembatan Rust ke aplikasi MH4U (Hello Rust, inti INI)"
 license = "GPL-3.0-or-later"
 
 [lib]
 name = "mh4u_bridge"
 path = "src/lib.rs"
 crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+mh4u-ini = { path = "../mh4u-ini" }

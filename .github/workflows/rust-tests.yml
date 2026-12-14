@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - "rust/**"
+      - "ci/patch_ini_rust.py"
+      - "upstream/app_native/app_settings.cpp"
       - ".github/workflows/rust-tests.yml"
   workflow_dispatch:
 
@@ -24,7 +26,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Ambil kode
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Versi alat
         run: |
@@ -40,3 +42,6 @@ jobs:
       - name: Uji banding dengan C++ asli (3000 putaran)
         working-directory: rust
         run: python3 mh4u-ini/tests/diff/fuzz.py 3000 1
+
+      - name: Uji banding Tahap 3 (app_settings.cpp asli lawan inti Rust, 2000 putaran)
+        run: python3 rust/mh4u-bridge/tests/ffi/fuzz_ffi.py upstream 2000 1

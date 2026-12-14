@@ -87,6 +87,71 @@ const Line* find_locked(const char* section, const char* key) {
 
 }  // namespace
 
+#ifdef MH4U_RUST
+extern "C" {  // mh4u-ini, in Rust (rust/mh4u-bridge/src/ini_ffi.rs)
+void mh4u_ini_open(const char* path, const char* app_name);
+void mh4u_ini_reload(void);
+size_t mh4u_ini_get(const char* section, const char* key, char* out, size_t cap, int* found);
+void mh4u_ini_set(const char* section, const char* key, const char* value);
+void mh4u_ini_remove(const char* section, const char* key);
+int mh4u_ini_save(char* err, size_t cap);
+}
+
+namespace {
+bool g_rust_open = false;  // (the file is in the Rust store)
+
+void rust_open_locked() {
+    if (g_path.empty()) {
+#ifdef __ANDROID__
+        const char* ext = SDL_GetAndroidExternalStoragePath();  // (none: the internal folder, as android_main.cpp's)
+        if (ext == nullptr) ext = SDL_GetAndroidInternalStoragePath();
+#else
+        const char* ext = nullptr;  // (the PC's main gives the program's home first: pc_main.cpp)
+#endif
+        g_path = std::string(ext ? ext : ".") + "/mh4u-app.ini";
+    }
+    mh4u_ini_open(g_path.c_str(), MH4U_APP_NAME);
+    g_rust_open = true;
+}
+
+void rust_ensure_locked() {
+    if (!g_rust_open) rust_open_locked();
+}
+}  // namespace
+
+void app_settings_init(const std::string& data_dir) {
+    std::lock_guard lock(g_mutex);
+    g_path = data_dir + "/mh4u-app.ini";
+    rust_open_locked();
+}
+
+std::string app_settings_path() {
+    std::lock_guard lock(g_mutex);
+    rust_ensure_locked();
+    return g_path;
+}
+
+void app_settings_reload() {
+    std::lock_guard lock(g_mutex);
+    if (!g_rust_open)
+        rust_open_locked();
+    else
+        mh4u_ini_reload();
+}
+
+std::string app_setting(const char* section, const char* key, const std::string& fallback) {
+    std::lock_guard lock(g_mutex);
+    rust_ensure_locked();
+    char buf[256];
+    int found = 0;
+    const size_t n = mh4u_ini_get(section, key, buf, sizeof buf, &found);
+    if (!found) return fallback;
+    if (n <= sizeof buf) return std::string(buf, n);
+    std::string big(n, '\0');
+    mh4u_ini_get(section, key, big.data(), big.size(), &found);
+    return big;
+}
+#else
 void app_settings_init(const std::string& data_dir) {
     std::lock_guard lock(g_mutex);
     g_path = data_dir + "/mh4u-app.ini";
@@ -110,6 +175,7 @@ std::string app_setting(const char* section, const char* key, const std::string&
     const Line* l = find_locked(section, key);
     return l && !l->value.empty() ? l->value : fallback;
 }
+#endif  // MH4U_RUST
 
 void app_colour(ColourAdjust* out) {
     const auto get = [](const char* key, int limit) { return std::clamp(app_setting_int("Colour", key, 0), -limit, limit); };
@@ -203,6 +269,19 @@ bool app_setting_bool(const char* section, const char* key, bool fallback) {
     return fallback;
 }
 
+#ifdef MH4U_RUST
+void app_setting_set(const char* section, const char* key, const std::string& value) {
+    std::lock_guard lock(g_mutex);
+    rust_ensure_locked();
+    mh4u_ini_set(section, key, value.c_str());
+}
+
+void app_setting_remove(const char* section, const char* key) {
+    std::lock_guard lock(g_mutex);
+    rust_ensure_locked();
+    mh4u_ini_remove(section, key);
+}
+#else
 void app_setting_set(const char* section, const char* key, const std::string& value) {
     std::lock_guard lock(g_mutex);
     load_locked();
@@ -243,11 +322,34 @@ void app_setting_remove(const char* section, const char* key) {
         else
             ++it;
 }
+#endif  // MH4U_RUST
 
 void app_setting_set_int(const char* section, const char* key, int value) {
     app_setting_set(section, key, std::to_string(value));
 }
 
+#ifdef MH4U_RUST
+bool app_settings_save(std::string* error) {
+    std::lock_guard lock(g_mutex);
+    rust_ensure_locked();
+    char err[512] = {0};
+    if (mh4u_ini_save(err, sizeof err) != 0) {
+        if (error) *error = err;
+        return false;
+    }
+    g_version.fetch_add(1);
+    std::fprintf(stderr, "[Info] App: settings saved (%s)\n", g_path.c_str());
+    {  // (1.0.1, diag) what changed since the last save (or the start), with the session's time
+        static std::map<std::string, std::string> last;
+        static bool have_last = false;
+        auto now = diag_read_ini(g_path);
+        if (have_last) diag_log_changes("mh4u-app.ini", last, now);
+        last = std::move(now);
+        have_last = true;
+    }
+    return true;
+}
+#else
 bool app_settings_save(std::string* error) {
     std::lock_guard lock(g_mutex);
     load_locked();
@@ -283,6 +385,7 @@ bool app_settings_save(std::string* error) {
     }
     return true;
 }
+#endif  // MH4U_RUST
 
 unsigned app_settings_version() {
     return g_version.load();

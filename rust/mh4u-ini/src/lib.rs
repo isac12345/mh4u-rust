@@ -98,12 +98,17 @@ impl Ini {
             .find(|l| !l.key.is_empty() && same(&l.section, section) && same(&l.key, key))
     }
 
+    /// Nilai kunci itu, atau `None` kalau kuncinya tidak ada atau nilainya kosong.
+    pub fn get_nonempty(&self, section: &str, key: &str) -> Option<Vec<u8>> {
+        match self.find(section.as_bytes(), key.as_bytes()) {
+            Some(l) if !l.value.is_empty() => Some(l.value.clone()),
+            _ => None,
+        }
+    }
+
     /// Nilai, atau `fallback` kalau kuncinya tidak ada atau nilainya kosong.
     pub fn value_or(&self, section: &str, key: &str, fallback: &[u8]) -> Vec<u8> {
-        match self.find(section.as_bytes(), key.as_bytes()) {
-            Some(l) if !l.value.is_empty() => l.value.clone(),
-            _ => fallback.to_vec(),
-        }
+        self.get_nonempty(section, key).unwrap_or_else(|| fallback.to_vec())
     }
 
     pub fn get_int(&self, section: &str, key: &str, fallback: i32) -> i32 {
@@ -283,6 +288,9 @@ impl Settings {
     pub fn value_or(&self, section: &str, key: &str, fallback: &[u8]) -> Vec<u8> {
         self.lock().ini.value_or(section, key, fallback)
     }
+    pub fn get_nonempty(&self, section: &str, key: &str) -> Option<Vec<u8>> {
+        self.lock().ini.get_nonempty(section, key)
+    }
     pub fn get_int(&self, section: &str, key: &str, fallback: i32) -> i32 {
         self.lock().ini.get_int(section, key, fallback)
     }
@@ -331,6 +339,14 @@ mod tests {
     fn kunci_kembar_yang_terakhir_menang() {
         let i = ini("[A]\nk = 1\nk = 2\n");
         assert_eq!(i.get_int("A", "k", 0), 2);
+    }
+
+    #[test]
+    fn get_nonempty_membedakan_ada_dan_kosong() {
+        let i = ini("[A]\nk = 1\nkosong =\n");
+        assert_eq!(i.get_nonempty("a", "K"), Some(b"1".to_vec()));
+        assert_eq!(i.get_nonempty("A", "kosong"), None);
+        assert_eq!(i.get_nonempty("A", "tidak-ada"), None);
     }
 
     #[test]

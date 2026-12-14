@@ -8,6 +8,8 @@
 
 use std::path::PathBuf;
 
+pub mod ini_ffi;
+
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub fn hello_text() -> String {

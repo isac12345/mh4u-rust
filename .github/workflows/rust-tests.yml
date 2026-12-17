@@ -9,6 +9,7 @@ on:
     paths:
       - "rust/**"
       - "ci/patch_ini_rust.py"
+      - "ci/patch_combo_labels.py"
       - "upstream/app_native/app_settings.cpp"
       - ".github/workflows/rust-tests.yml"
   workflow_dispatch:
@@ -45,3 +46,6 @@ jobs:
 
       - name: Uji banding Tahap 3 (app_settings.cpp asli lawan inti Rust, 2000 putaran)
         run: python3 rust/mh4u-bridge/tests/ffi/fuzz_ffi.py upstream 2000 1
+
+      - name: Uji label kombo (combo_caption lawan pustaka Rust)
+        run: sh rust/mh4u-bridge/tests/ffi/run_combo_caption_test.sh

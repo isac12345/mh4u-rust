@@ -4316,8 +4316,29 @@ int part_mask(int i, int part) {
     return i == C_ATTACK ? (part == 2 ? 3 : 1 << part) : i == C_CORNER ? (part == 2 ? 3 : part == 3 ? 4 : 1 << part)
          : is_dpad(i) || i == C_MPAD ? part : 1;
 }
+// MH4U Rust: begin combo_caption
+#ifdef MH4U_RUST
+extern "C" const char *mh4u_combo_label(int weapon, const char *combo);  // rust/mh4u-bridge/src/labels.rs
+// A combined button's move on the weapon in hand, small under the button (nothing when there is none)
+void combo_caption(ImDrawList *dl, ImFont *font, const Geo &g, uint64_t mask, float a) {
+    if (!mask || g_game.weapon < 0) return;
+    const char *label = mh4u_combo_label(g_game.weapon, combo_text(mask).c_str());
+    if (!label) return;
+    float fs = std::max(g.r * .42f, 10.0f);
+    ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, label);
+    const float room = g.r * 3.4f;
+    if (ts.x > room) fs *= room / ts.x, ts = font->CalcTextSizeA(fs, FLT_MAX, 0, label);
+    const ImVec2 at(g.c.x - ts.x * .5f, g.c.y + g.r * 1.08f);
+    dl->AddText(font, fs, ImVec2(at.x + fs * .05f, at.y + fs * .06f), fade(IM_COL32(0, 0, 0, 255), a * .8f), label);
+    dl->AddText(font, fs, at, fade(INK, a), label);
+}
+#endif
+// MH4U Rust: end combo_caption
 void control_face(ImDrawList *dl, ImFont *font, const Layout &l, int i, float w, float h, const State &s, float a) {
     Geo g = place(l, i, w, h);
+#ifdef MH4U_RUST
+    if (is_combo(i) && !s.edit) combo_caption(dl, font, g, g_pub_combo[i - C_COMBO], a);
+#endif
     bool held = (s.latched >> i & 1) != 0;  // (a tap holds it down: lit)
     if (i == C_RUNLOCK) {  // (the editor's: in a hunt it shows as the thumb pushes toward it, with the stick)
         lock_draw(dl, l, g.c, g.r, a * .8f, false, false);

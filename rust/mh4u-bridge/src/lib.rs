@@ -9,6 +9,7 @@
 use std::path::PathBuf;
 
 pub mod ini_ffi;
+pub mod labels;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

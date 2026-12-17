@@ -678,9 +678,22 @@ void shadow_text(ImDrawList* dl, float size, ImVec2 p, ImU32 col, const char* te
 }
 // A finger's button: a dark square plate with an edge and a rule inside (the touch controls' discs, made square), gold
 // studs on its corners (Hunter); lit while held, faded while it does nothing
+bool rise_skin() { return s.draft.theme == THEME_RISE; }  // (MH4U Rust) the Rise colour theme
+
 void plate(ImDrawList* dl, const ImRect& r, float line, bool held, bool enabled) {
     const Look k = touch_look();
     float a = enabled ? 1.f : .45f, in = line * 1.8f;
+    if (rise_skin()) {  // (MH4U Rust) the Rise theme's plates are rounded
+        const float rd = std::min(r.GetHeight() * .3f, line * 9.f);
+        dl->AddRectFilled(ImVec2(r.Min.x, r.Min.y + line), ImVec2(r.Max.x, r.Max.y + line), fade(IM_COL32(0, 0, 0, 110), a), rd);
+        dl->AddRectFilled(r.Min, r.Max, fade(held ? k.lit : k.plate, a), rd);
+        dl->AddRect(r.Min, r.Max, fade(k.edge, a), rd, 0, line);
+        dl->AddRect(ImVec2(r.Min.x + in, r.Min.y + in), ImVec2(r.Max.x - in, r.Max.y - in), fade(k.rule, a * .7f),
+                    std::max(0.f, rd - in), 0, std::max(1.f, line * .45f));
+        if (held)
+            dl->AddRect(ImVec2(r.Min.x - line, r.Min.y - line), ImVec2(r.Max.x + line, r.Max.y + line), fade(k.glow, .7f), rd + line, 0, line);
+        return;
+    }
     dl->AddRectFilled(ImVec2(r.Min.x, r.Min.y + line), ImVec2(r.Max.x, r.Max.y + line), fade(IM_COL32(0, 0, 0, 110), a));
     dl->AddRectFilled(r.Min, r.Max, fade(held ? k.lit : k.plate, a));
     dl->AddRect(r.Min, r.Max, fade(k.edge, a), 0, line);
@@ -870,6 +883,15 @@ void help_seal(ImDrawList* dl, ImVec2 c, float r, bool open, bool held) {
 // Hunter's window frame, over the rest: a red rule with a green one inside it along the top and the bottom, and a gold
 // stud on each corner
 void draw_frame(ImGuiWindow* w) {
+    if (rise_skin()) {  // (MH4U Rust) a fine gold line inside the window
+        const float ln = std::max(1.5f, ImGui::GetFontSize() * .1f), m = ln * 2.5f;
+        ImDrawList* dl = w->DrawList;
+        dl->PushClipRectFullScreen();
+        dl->AddRect(ImVec2(w->Pos.x + m, w->Pos.y + m), ImVec2(w->Pos.x + w->Size.x - m, w->Pos.y + w->Size.y - m),
+                    fade(theme().accent, .55f), std::max(0.f, w->WindowRounding - m), 0, ln * .7f);
+        dl->PopClipRect();
+        return;
+    }
     if (!theme().game) return;
     const ImU32 gold = IM_COL32(222, 190, 40, 255);
     float b = w->WindowBorderSize, x0 = w->Pos.x + b, x1 = w->Pos.x + w->Size.x - b, y0 = w->Pos.y + b,
@@ -4524,6 +4546,7 @@ void credits_10_rows(std::vector<Row>& r) {
 void rows_about_10(std::vector<Row>& r) {
     header(r, "about.head", MH4U_APP_NAME " " MH4U_APP_VERSION);
     note(r, "about.by", tr("Made by khorne-hub. Free and open source, under the GPL-3.0 with additional terms."));
+    note(r, "about.fork", "MH4U Rust is an unofficial modified version of this app. It is not made or endorsed by khorne-hub. Source: github.com/isac12345/mh4u-rust");
     note(r, "about.site", std::string(tr("Official download:")) + " github.com/khorne-hub/4u-native");
     note(r, "about.base", tr("Based on MH4UltimateDC by CompaLarios18, with parts from Azahar and Citra."));
     note(r, "about.mod", tr("The single-screen mod is by jM5557."));
@@ -6869,8 +6892,14 @@ void touch_panel(bool* open) {
             float cy = r.GetCenter().y, h = r.GetHeight();
             if (active) {  // (lit as the picked row, a notch at its right pointing at the rows)
                 float n = std::min(h * .18f, pad);
-                dl->AddRectFilledMultiColor(r.Min, r.Max, k.bar0, k.bar1, k.bar1, k.bar0);
-                dl->AddRect(r.Min, r.Max, fade(k.glow, .9f), 0, line * .7f);
+                if (rise_skin()) {  // (MH4U Rust) the Rise theme's active tab is rounded
+                    const float rd = std::min(h * .3f, line * 9.f);
+                    dl->AddRectFilled(r.Min, r.Max, k.bar0, rd);
+                    dl->AddRect(r.Min, r.Max, fade(k.glow, .9f), rd, 0, line * .7f);
+                } else {
+                    dl->AddRectFilledMultiColor(r.Min, r.Max, k.bar0, k.bar1, k.bar1, k.bar0);
+                    dl->AddRect(r.Min, r.Max, fade(k.glow, .9f), 0, line * .7f);
+                }
                 if (!small) dl->AddTriangleFilled(ImVec2(r.Max.x, cy - n), ImVec2(r.Max.x + pad * .75f, cy), ImVec2(r.Max.x, cy + n), k.glow);
             } else
                 plate(dl, r, line * .8f, held, true);
@@ -7219,6 +7248,7 @@ void draw_credits() {
         tr("Free and open source (GPL-3.0)"),
         std::string(tr("Official download:")) + " github.com/khorne-hub/4u-native",
         tr("Based on MH4UltimateDC by CompaLarios18"),
+        "MH4U Rust: unofficial modified version, not by khorne-hub",
     };
     const char* warns[] = {tr("Only the links khorne-hub gives are official."),
                            tr("Got it elsewhere, paid for it or it has ads? It is not the official one.")};
@@ -7234,7 +7264,7 @@ void draw_credits() {
     }
     const float tsz = std::floor(f * 1.5f), small = std::floor(f * .85f), gap = std::floor(f * .4f), pad = std::floor(f * 1.3f);
     const float line = std::max(1.f, std::floor(f * .09f));
-    const float h = tsz + gap * 3 + 4 * (f + gap) + gap + small * 2 + gap * .5f;
+    const float h = tsz + gap * 3 + 5 * (f + gap) + gap + small * 2 + gap * .5f;
     const ImVec2 c(vp->Pos.x + vp->Size.x * .5f, vp->Pos.y + vp->Size.y * .5f);
     const ImRect box(ImVec2(std::floor(c.x - w * .5f - pad), std::floor(c.y - h * .5f - pad)),
                      ImVec2(std::floor(c.x + w * .5f + pad), std::floor(c.y + h * .5f + pad)));
@@ -7258,7 +7288,7 @@ void draw_credits() {
         diamond(dl, ImVec2(c.x, y), f * .13f, fade(k.band, a));
     }
     y += gap * 1.5f;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         ImVec2 ls = font->CalcTextSizeA(f, FLT_MAX, 0, lines[i].c_str());
         shadow_text(dl, f, ImVec2(std::floor(c.x - ls.x * .5f), y), fade(i == 2 ? th.accent : th.text, a), lines[i].c_str());
         y += f + gap;

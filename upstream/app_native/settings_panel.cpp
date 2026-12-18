@@ -687,11 +687,11 @@ void plate(ImDrawList* dl, const ImRect& r, float line, bool held, bool enabled)
         const float rd = std::min(r.GetHeight() * .3f, line * 9.f);
         dl->AddRectFilled(ImVec2(r.Min.x, r.Min.y + line), ImVec2(r.Max.x, r.Max.y + line), fade(IM_COL32(0, 0, 0, 110), a), rd);
         dl->AddRectFilled(r.Min, r.Max, fade(held ? k.lit : k.plate, a), rd);
-        dl->AddRect(r.Min, r.Max, fade(k.edge, a), rd, 0, line);
+        dl->AddRect(r.Min, r.Max, fade(k.edge, a), rd, line);
         dl->AddRect(ImVec2(r.Min.x + in, r.Min.y + in), ImVec2(r.Max.x - in, r.Max.y - in), fade(k.rule, a * .7f),
-                    std::max(0.f, rd - in), 0, std::max(1.f, line * .45f));
+                    std::max(0.f, rd - in), std::max(1.f, line * .45f));
         if (held)
-            dl->AddRect(ImVec2(r.Min.x - line, r.Min.y - line), ImVec2(r.Max.x + line, r.Max.y + line), fade(k.glow, .7f), rd + line, 0, line);
+            dl->AddRect(ImVec2(r.Min.x - line, r.Min.y - line), ImVec2(r.Max.x + line, r.Max.y + line), fade(k.glow, .7f), rd + line, line);
         return;
     }
     dl->AddRectFilled(ImVec2(r.Min.x, r.Min.y + line), ImVec2(r.Max.x, r.Max.y + line), fade(IM_COL32(0, 0, 0, 110), a));
@@ -888,7 +888,7 @@ void draw_frame(ImGuiWindow* w) {
         ImDrawList* dl = w->DrawList;
         dl->PushClipRectFullScreen();
         dl->AddRect(ImVec2(w->Pos.x + m, w->Pos.y + m), ImVec2(w->Pos.x + w->Size.x - m, w->Pos.y + w->Size.y - m),
-                    fade(theme().accent, .55f), std::max(0.f, w->WindowRounding - m), 0, ln * .7f);
+                    fade(theme().accent, .55f), std::max(0.f, w->WindowRounding - m), ln * .7f);
         dl->PopClipRect();
         return;
     }
@@ -6895,7 +6895,7 @@ void touch_panel(bool* open) {
                 if (rise_skin()) {  // (MH4U Rust) the Rise theme's active tab is rounded
                     const float rd = std::min(h * .3f, line * 9.f);
                     dl->AddRectFilled(r.Min, r.Max, k.bar0, rd);
-                    dl->AddRect(r.Min, r.Max, fade(k.glow, .9f), rd, 0, line * .7f);
+                    dl->AddRect(r.Min, r.Max, fade(k.glow, .9f), rd, line * .7f);
                 } else {
                     dl->AddRectFilledMultiColor(r.Min, r.Max, k.bar0, k.bar1, k.bar1, k.bar0);
                     dl->AddRect(r.Min, r.Max, fade(k.glow, .9f), 0, line * .7f);
